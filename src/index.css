@@ -1,0 +1,452 @@
+/* ─── Google Fonts (MUST be first line) ────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Rock+Salt&family=IM+Fell+English:ital@0;1&display=swap');
+
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════════
+   DESIGN TOKENS — PDF "Sherlock Holmes" palette
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Greens (headers, sidebar, badges) */
+  --green-dk:    #1e3528;   /* darkest — main header/sidebar bg */
+  --green-mid:   #2d4a38;   /* section headers, map bg */
+  --green-lt:    #3d5e48;   /* hover states, borders */
+  --green-rule:  #4a6e55;   /* decorative rules */
+
+  /* ── Parchment (page/text area) */
+  --parchment:   #f5ead0;   /* main page bg */
+  --parchment-dk:#e8d8b4;   /* line rules, borders */
+  --parchment-sh:#d4c090;   /* deep shadow/edge */
+
+  /* ── Ink */
+  --ink:         #1a120a;   /* body text */
+  --ink-mid:     #3a2a1a;   /* secondary text */
+
+  /* ── Gold */
+  --gold:        #c9a84c;   /* primary accent */
+  --gold-lt:     #e8c87a;   /* light gold on dark bg */
+  --gold-dk:     #8a6f32;   /* muted gold, borders */
+
+  /* ── Red stamp (circled letters, alerts) */
+  --stamp:       #8b1a1a;
+
+  /* ── Muted */
+  --fog:         #7a6a50;
+
+  /* ── Typography */
+  --font-body:    'Libre Baskerville', Georgia, serif;
+  --font-display: 'Great Vibes', cursive;
+  --font-stamp:   'Rock Salt', cursive;
+  --font-prose:   'IM Fell English', Georgia, serif;
+
+  --panel-pad: 1.25rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RESET
+   ══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--green-dk);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+::selection { background: var(--gold); color: var(--ink); }
+
+/* ══════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ══════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--green-dk); }
+::-webkit-scrollbar-thumb { background: var(--gold-dk); border-radius: 1px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+/* ══════════════════════════════════════════════════════════════
+   PARCHMENT PANEL
+   Mimics the PDF's lined cream paper
+   ══════════════════════════════════════════════════════════════ */
+.parchment {
+  background-color: #f5ead0;
+  background-image:
+    /* Edge darkening — paper curls darker at edges */
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(160,110,40,0.12) 100%),
+    /* Horizontal age streaks */
+    repeating-linear-gradient(
+      175deg,
+      transparent 0px, transparent 120px,
+      rgba(180,130,60,0.03) 120px, rgba(180,130,60,0.03) 121px
+    ),
+    /* Vertical grain */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px, transparent 60px,
+      rgba(160,100,40,0.02) 60px, rgba(160,100,40,0.02) 61px
+    ),
+    /* Base warm tone variation */
+    radial-gradient(ellipse at 20% 80%, rgba(200,160,80,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(220,180,100,0.06) 0%, transparent 50%);
+  border: 1px solid var(--parchment-dk);
+  /* Subtle inset shadow — paper sitting in a tray */
+  box-shadow:
+    inset 0 0 40px rgba(140,90,30,0.08),
+    inset 0 0 2px rgba(140,90,30,0.15);
+  position: relative;
+}
+
+/* Fine paper grain overlay via SVG noise */
+.parchment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: multiply;
+  border-radius: inherit;
+  z-index: 0;
+}
+/* Keep content above grain overlay */
+.parchment > * { position: relative; z-index: 1; }
+
+
+
+/* ══════════════════════════════════════════════════════════════
+   WEATHERED GREEN TEXTURE — header & sidebar
+   Simulates aged green leather/fabric like the game box cover
+   ══════════════════════════════════════════════════════════════ */
+.texture-green {
+  position: relative;
+  background-color: var(--green-dk);
+  background-image:
+    /* Watermark/stain patches */
+    radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, rgba(0,0,0,0.15) 0%, transparent 45%),
+    radial-gradient(ellipse at 15% 75%, rgba(255,255,255,0.03) 0%, transparent 35%),
+    radial-gradient(ellipse at 85% 20%, rgba(0,0,0,0.1) 0%, transparent 40%),
+    /* Fabric/leather weave */
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px, transparent 3px,
+      rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0px, transparent 3px,
+      rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px
+    );
+  overflow: hidden;
+}
+
+.texture-green::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+  z-index: 0;
+}
+.texture-green > * { position: relative; z-index: 1; }
+
+/* ══════════════════════════════════════════════════════════════
+   ADDRESS TAG  — ornate framed badge like in the PDF
+   Usage: <span className="address-tag">17 WC</span>
+   ══════════════════════════════════════════════════════════════ */
+.address-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  /* Generous padding + clipped-corner shape via clip-path */
+  padding: 0.45rem 1.4rem;
+  background: var(--green-dk);
+  color: #f0e6c8;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  /* Hexagonal street-sign clip: flat top/bottom, angled left/right ends */
+  clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+  /* Inner border illusion via outline on a wrapper — done via box-shadow inset instead */
+  box-shadow:
+    inset 0 0 0 2px rgba(201,168,76,0.5),
+    0 3px 12px rgba(0,0,0,0.45);
+  white-space: nowrap;
+  min-width: 7rem;
+  text-align: center;
+}
+
+/* Inner gold border line */
+.address-tag::before {
+  content: '';
+  position: absolute;
+  inset: 4px 18px;
+  border: 1px solid rgba(201,168,76,0.4);
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+  pointer-events: none;
+}
+.address-tag::after { content: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   SECTION HEADER BAR — green with cream text
+   ══════════════════════════════════════════════════════════════ */
+.section-header {
+  background: var(--green-mid);
+  color: var(--gold-lt);
+  font-family: var(--font-stamp);
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--gold-dk);
+  border-bottom: 1px solid var(--gold-dk);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DIVIDER
+   ══════════════════════════════════════════════════════════════ */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--gold-dk);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 1rem 0;
+  font-family: var(--font-body);
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dk), transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SIDEBAR BUTTON — outline gold on dark green
+   ══════════════════════════════════════════════════════════════ */
+.btn-victorian {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gold-dk);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+  width: 100%;
+}
+.btn-victorian:hover {
+  background: var(--gold);
+  color: var(--green-dk);
+}
+.btn-victorian.primary {
+  background: var(--stamp);
+  color: var(--parchment);
+  border-color: var(--stamp);
+}
+.btn-victorian.primary:hover { background: #a02020; }
+.btn-victorian:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════════════════
+   ACTION BUTTON — in-game choice, parchment bg with green left border
+   ══════════════════════════════════════════════════════════════ */
+.btn-action {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: var(--parchment);
+  border: 1px solid var(--parchment-dk);
+  border-left: 4px solid var(--green-mid);
+  color: var(--ink);
+  font-family: var(--font-prose);
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s;
+  line-height: 1.45;
+}
+.btn-action:hover {
+  background: var(--parchment-dk);
+  border-left-color: var(--gold);
+}
+.btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════════════════
+   STORY PROSE
+   ══════════════════════════════════════════════════════════════ */
+.story-prose {
+  font-family: var(--font-prose);
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: auto;
+}
+.story-prose p + p { margin-top: 1rem; }
+
+/* Drop cap on the first paragraph — like the physical book */
+.story-prose p:first-of-type::first-letter {
+  font-family: 'Great Vibes', cursive;
+  font-size: 4.2rem;
+  font-weight: normal;
+  line-height: 0.75;
+  float: left;
+  margin-right: 0.08em;
+  margin-top: 0.05em;
+  color: var(--green-dk);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EVIDENCE TAG LETTER (A / B / C)
+   ══════════════════════════════════════════════════════════════ */
+.letter-badge {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 2px solid var(--gold-dk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-stamp);
+  font-size: 0.7rem;
+  color: var(--gold-dk);
+  background: transparent;
+  transition: all 0.35s ease;
+}
+.letter-badge.found {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--green-dk);
+  box-shadow: 0 0 10px rgba(201,168,76,0.45);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ══════════════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.toast-item {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--gold);
+  background: var(--green-dk);
+  color: var(--parchment);
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.toast-item.error   { border-color: var(--stamp); }
+.toast-item.success { border-color: #4a7a4a; }
+
+/* ══════════════════════════════════════════════════════════════
+   BLOCKED NOTICE
+   ══════════════════════════════════════════════════════════════ */
+.blocked-notice {
+  padding: 0.65rem 0.9rem;
+  background: rgba(139,26,26,0.07);
+  border: 1px solid var(--stamp);
+  border-left: 4px solid var(--stamp);
+  font-family: var(--font-prose);
+  font-style: italic;
+  color: var(--stamp);
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAP SELECTOR — parchment map with green district cells
+   ══════════════════════════════════════════════════════════════ */
+.map-wrapper {
+  background: var(--parchment-dk);
+  border: 1px solid var(--gold-dk);
+  border-radius: 2px;
+  padding: 3px;
+  box-shadow: inset 0 0 16px rgba(30,53,40,0.2);
+}
+
+/* District location list panel */
+.district-panel {
+  margin-top: 0.4rem;
+  border: 1px solid var(--gold-dk);
+  background: var(--parchment);
+  overflow: hidden;
+}
+.district-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.6rem;
+  background: var(--green-dk);
+  border-bottom: 1px solid var(--gold-dk);
+}
+.district-location-list {
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dk) var(--parchment-dk);
+}
+.district-location-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.38rem 0.5rem;
+  background: var(--parchment);
+  border: 1px solid var(--parchment-dk);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+.district-location-btn:hover:not(:disabled) {
+  background: var(--parchment-dk);
+  border-color: var(--gold-dk);
+}
+.district-location-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.district-location-btn.visited  { background: rgba(45,74,56,0.07); }
+
+/* The "17 WC" mini-badge inside location list */
+.loc-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9rem;
+  padding: 0.08rem 0.3rem;
+  background: var(--green-dk);
+  color: var(--gold-lt);
+  font-family: var(--font-stamp);
+  font-size: 0.5rem;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--gold-dk);
+  flex-shrink: 0;
+}
+.loc-num-badge.visited { background: var(--green-lt); color: var(--parchment-dk); }
+
+/* ══════════════════════════════════════════════════════════════
+   MOBILE
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root { --panel-pad: 1rem; }
+}
